@@ -1,0 +1,170 @@
+YPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Acceso Secreto Minimalista</title>
+    <!-- Carga de Tailwind CSS para estilos modernos y responsive -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Definición de la paleta de colores pastel azules */
+        :root {
+            --color-bg-light: #f0f8ff; /* Azul muy claro, casi blanco */
+            --color-primary: #87ceeb;   /* Azul Cielo Pastel */
+            --color-secondary: #4682b4; /* Azul de Acero más suave */
+        }
+        
+        /* Estilos generales */
+        body { 
+            font-family: 'Noto Sans', sans-serif; /* Fuente minimalista y limpia */
+            background-color: var(--color-bg-light); 
+            color: #333; /* Texto oscuro para buen contraste */
+        }
+        
+        /* Estilos de la tarjeta/contenedor */
+        .card-container { 
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.08); /* Sombra suave */
+            border: 1px solid rgba(0, 0, 0, 0.05); /* Borde muy sutil */
+        }
+        
+        /* Ocultar las secciones inicialmente */
+        .content-section { display: none; }
+
+        /* Estilo para el botón principal de desbloqueo */
+        .btn-primary {
+            background-color: var(--color-primary);
+            color: white;
+            font-weight: 600;
+            transition: background-color 0.3s, transform 0.1s;
+        }
+        .btn-primary:hover {
+            background-color: var(--color-secondary);
+            transform: translateY(-1px); /* Efecto sutil al pasar el ratón */
+        }
+    </style>
+</head>
+<body class="p-4 sm:p-8 min-h-screen flex items-center justify-center">
+
+    <div id="app-container" class="w-full max-w-md">
+
+        <!-- Sección 1: Formulario de Contraseña (Vista Inicial) -->
+        <!-- Ajuste de padding a p-6 para mejor visualización móvil -->
+        <section id="password-form-section" class="content-section block card-container bg-white p-6 sm:p-10 rounded-xl">
+            <h1 class="text-4xl font-light mb-4 text-center" style="color: var(--color-secondary);">ACCIÓN REQUERIDA</h1>
+            <h2 class="text-xl font-bold mb-8 text-center" style="color: var(--color-primary);">Introduce el Código</h2>
+            
+            <p class="text-gray-500 mb-6 text-center text-sm">Introduce la clave secreta para ver el mensaje.</p>
+            
+            <div id="message-box" class="hidden p-3 mb-4 rounded-lg text-center" role="alert"></div>
+
+            <input type="password" id="password-input" class="w-full px-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-opacity-75" 
+                   style="border-color: var(--color-primary); focus-ring-color: var(--color-primary);" placeholder="Clave secreta">
+            
+            <button onclick="checkPassword()" class="btn-primary w-full mt-8 py-3 rounded-lg shadow-md hover:shadow-lg">
+                Desbloquear Contenido
+            </button>
+        </section>
+
+        <!-- Sección 2: Contenido Secreto (Solo visible tras la contraseña correcta) -->
+        <!-- Ajuste de padding a p-6 para mejor visualización móvil -->
+        <section id="secret-content-section" class="content-section card-container bg-white p-6 sm:p-10 rounded-xl border-4" style="border-color: var(--color-primary);">
+            
+            <!-- CAMBIO: Ahora es text-2xl y font-semibold con margen más pequeño (mb-2) -->
+            <h1 class="text-2xl font-semibold mb-2 text-center" style="color: var(--color-secondary);">✨ ¡Mensaje Desbloqueado! ✨</h1>
+            <p class="text-gray-500 text-center mb-6">Acceso verificado. Aquí tienes tu pequeño texto.</p>
+            
+            <div class="p-6 rounded-lg text-lg text-gray-800 border-l-4" style="background-color: #e0f7fa; border-color: var(--color-secondary);">
+                <p class="font-medium">"Todo gran viaje comienza con un solo paso. Sigue adelante con curiosidad y valentía."</p>
+                <p class="mt-4 text-sm text-right font-light italic" style="color: var(--color-secondary);">— El Creador</p>
+            </div>
+
+            <button onclick="showPasswordForm()" class="mt-8 bg-gray-300 text-gray-700 py-2 px-6 rounded-lg hover:bg-gray-400 transition duration-300">
+                Cerrar Sesión / Volver a Contraseña
+            </button>
+        </section>
+    </div>
+
+    <script>
+        // --- CONFIGURACIÓN DE LA APLICACIÓN ---
+        // Contraseña: "1234"
+        const CORRECT_PASSWORD = "1234"; 
+        
+        // --- MANEJO DE VISTAS Y ESTADO ---
+
+        function setView(viewId) {
+            document.querySelectorAll('.content-section').forEach(section => {
+                section.style.display = 'none';
+            });
+            const activeSection = document.getElementById(viewId);
+            if (activeSection) {
+                activeSection.style.display = 'block';
+            }
+        }
+
+        function showMessage(type, text) {
+            const msgBox = document.getElementById('message-box');
+            msgBox.textContent = text;
+            msgBox.className = 'p-3 mb-4 rounded-lg text-center'; // Restablece clases
+            
+            // Usando colores azules pastel para mensajes
+            if (type === 'error') {
+                msgBox.classList.add('bg-red-100', 'text-red-700', 'border', 'border-red-400', 'block');
+            } else if (type === 'success') {
+                msgBox.classList.add('block');
+                msgBox.style.backgroundColor = '#e6ffff'; // Azul claro éxito
+                msgBox.style.color = '#0077c2'; // Texto azul medio
+            }
+        }
+        
+        function hideMessage() {
+            document.getElementById('message-box').classList.add('hidden');
+        }
+
+        // --- FUNCIONES DE NAVEGACIÓN ---
+
+        function showPasswordForm() {
+            setView('password-form-section');
+            document.getElementById('password-input').value = '';
+            document.getElementById('password-input').focus();
+            hideMessage();
+        }
+
+        function showSecretContent() {
+            setView('secret-content-section');
+        }
+
+        // --- LÓGICA DE VALIDACIÓN ---
+
+        function checkPassword() {
+            const input = document.getElementById('password-input').value.trim();
+            hideMessage();
+
+            if (input === CORRECT_PASSWORD) {
+                showMessage('success', '¡Contraseña correcta! Abriendo mensaje...');
+                // Simula un pequeño retraso antes de mostrar el contenido
+                setTimeout(showSecretContent, 1000); 
+            } else {
+                showMessage('error', 'Contraseña incorrecta. Inténtalo de nuevo.');
+                document.getElementById('password-input').value = ''; // Limpiar campo
+                document.getElementById('password-input').focus();
+            }
+        }
+        
+        // Agrega evento Enter para el input y la inicialización
+        document.addEventListener('DOMContentLoaded', () => {
+            const input = document.getElementById('password-input');
+            input.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    checkPassword();
+                }
+            });
+            
+            // La aplicación comienza en el formulario de contraseña
+            showPasswordForm();
+        });
+        
+    </script>
+
+</body>
+</html>
